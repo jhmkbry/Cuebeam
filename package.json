@@ -1,0 +1,51 @@
+{
+  "name": "cuebeam",
+  "version": "1.0.0",
+  "description": "Cuebeam visual event controller",
+  "main": "main.js",
+  "author": "John Mark Boragay",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.jhmkbry.cuebeam",
+    "productName": "Cuebeam",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "stage.html",
+      "styles.css",
+      "app.js",
+      "main.js",
+      "logo.svg",
+      "assets/cuebeam-logo.png",
+      "assets/cuebeam.ico"
+    ],
+    "win": {
+      "icon": "assets/cuebeam.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "Cuebeam-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "dependencies": {
+    "@meshesha/pptxjs": "^2.0.0",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

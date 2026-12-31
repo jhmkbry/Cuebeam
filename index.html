@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Signalroom visual event controller" />
+  <title>Cuebeam — Visual Controller</title>
+  <link rel="stylesheet" href="node_modules/@meshesha/pptxjs/dist/pptxjs.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main">
+      <header class="topbar">
+        <div class="identity">
+          <img src="assets/cuebeam-logo.png" alt="Cuebeam logo">
+          <div>
+            <p class="eyebrow" id="todayLabel">TODAY</p>
+            <h1 id="realTime">00:00:00</h1>
+          </div>
+        </div>
+
+        <nav class="tab-bar" role="tablist" aria-label="Workspace tabs">
+          <button type="button" class="tab-btn" role="tab" data-tab="audio" aria-selected="false">Audio</button>
+          <button type="button" class="tab-btn active" role="tab" data-tab="main" aria-selected="true">Main</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="visuals" aria-selected="false">Visuals</button>
+        </nav>
+
+        <div class="top-actions">
+          <button class="icon-btn" title="Share show">↗</button>
+          <button class="outline-btn" id="openStageBtn">Open stage <span>⌘↗</span></button>
+        </div>
+      </header>
+
+      <!-- MAIN TAB (Overview) -->
+      <section class="tab-view workspace" data-tab-panel="main">
+        <div class="overview-card panel">
+          <div class="panel-head">
+            <div>
+              <h2>Visuals</h2>
+              <p><span id="mainVisualCount">0</span> items · <span class="live-dot"></span> <span id="mainVisualStatus">Standby</span></p>
+            </div>
+            <button type="button" class="small-btn" data-go-tab="visuals">Open Visuals →</button>
+          </div>
+          <div class="overview-preview" id="mainVisualPreview">
+            <div class="empty">Add media in Visuals tab</div>
+          </div>
+          <div class="overview-meta">
+            <div>
+              <span class="eyebrow-inline">NOW SHOWING</span>
+              <strong id="mainVisualName">—</strong>
+            </div>
+            <div class="stage-controls">
+              <button type="button" id="mainPrevBtn" title="Previous visual">←</button>
+              <button type="button" class="play" id="mainStageBtn" title="Open stage">▶</button>
+              <button type="button" id="mainNextBtn" title="Next visual">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overview-card panel">
+          <div class="panel-head">
+            <div>
+              <h2>Audio</h2>
+              <p><span class="audio-dot" id="mainAudioDot"></span> <span id="mainAudioStatus">Ready</span></p>
+            </div>
+            <button type="button" class="small-btn" data-go-tab="audio">Open Audio →</button>
+          </div>
+          <div class="overview-audio-body">
+            <div class="overview-track-group">
+              <div class="overview-track-card">
+                <div class="overview-track-icon" id="mainAudioBadge">♪</div>
+                <div class="overview-track-meta">
+                  <strong id="mainAudioTrackName">No track loaded</strong>
+                  <time id="mainAudioTime">0:00 / 0:00</time>
+                </div>
+                <div class="stage-controls">
+                  <button type="button" id="mainAudioPrevBtn" title="Previous track">‹</button>
+                  <button type="button" class="play" id="mainAudioPlayBtn" title="Play / pause track">▶</button>
+                  <button type="button" id="mainAudioNextBtn" title="Next track">›</button>
+                </div>
+              </div>
+              <input type="range" class="audio-seek" id="mainAudioSeek" min="0" max="100" value="0" aria-label="Seek track" />
+            </div>
+            <div class="audio-controls compact">
+              <div class="audio-row">
+                <button type="button" class="audio-icon-btn" id="mainMasterMuteBtn" title="Mute / unmute master">◖</button>
+                <span class="audio-label">Master</span>
+                <input type="range" class="audio-slider" id="mainMasterVol" min="0" max="100" value="100" aria-label="Master volume" />
+                <span class="audio-val" id="mainMasterVolVal">MUTE</span>
+              </div>
+              <div class="audio-row">
+                <button type="button" class="audio-icon-btn" id="mainVisualMuteBtn" title="Mute / unmute visuals video">▣</button>
+                <span class="audio-label">Visuals</span>
+                <input type="range" class="audio-slider" id="mainVisualVol" min="0" max="100" value="100" aria-label="Visuals video volume" />
+                <span class="audio-val" id="mainVisualVolVal">100%</span>
+              </div>
+              <div class="audio-row">
+                <button type="button" class="audio-icon-btn" id="mainBgmMuteBtn" title="Mute / unmute track">♪</button>
+                <span class="audio-label">Track</span>
+                <input type="range" class="audio-slider" id="mainBgmVol" min="0" max="100" value="80" aria-label="Track volume" />
+                <span class="audio-val" id="mainBgmVolVal">80%</span>
+              </div>
+              <div class="audio-output-row">
+                <span class="audio-label">Output</span>
+                <select class="audio-output-select" id="mainAudioOutput" aria-label="Audio output device"><option value="default">System default</option></select>
+                <button type="button" class="audio-icon-btn audio-refresh-btn" data-refresh-outputs title="Refresh audio devices" aria-label="Refresh audio devices">↻</button>
+              </div>
+            </div>
+            <div class="overview-audio-actions">
+              <button type="button" class="small-btn" id="mainAudioAddBtn">＋ Add track</button>
+              <button type="button" class="small-btn" id="mainAudioLoopBtn">↻ Loop: Off</button>
+              <button type="button" class="small-btn" id="mainAudioFadeBtn">Fade out</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISUALS TAB -->
+      <section class="tab-view workspace" data-tab-panel="visuals" hidden>
+        <div class="library-panel panel" id="library">
+          <div class="panel-head">
+            <div><h2>Queue</h2><p><span id="itemCount">0</span> items · <span class="live-dot"></span> output connected</p></div>
+            <button class="add-btn" id="addBtn">＋ Add media</button>
+            <input id="fileInput" type="file" accept="image/*,video/*,.pdf,.ppt,.pptx" multiple hidden />
+          </div>
+          <div class="filters">
+            <button class="filter active" data-filter="all">All</button>
+            <button class="filter" data-filter="video">Video</button>
+            <button class="filter" data-filter="image">Image</button>
+            <button class="filter" data-filter="document">Decks & PDF</button>
+            <div class="view-toggle" role="group" aria-label="Queue view">
+              <button type="button" class="view-btn active" data-view="list" title="List view" aria-label="List view"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="1" y="2.5" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11.5" width="14" height="2" rx="1"/></svg></button>
+              <button type="button" class="view-btn" data-view="grid" title="Grid view" aria-label="Grid view"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></button>
+            </div>
+          </div>
+          <div class="media-list" id="mediaList"></div>
+          <div class="dropzone" id="dropzone"><span>＋</span><div><strong>Drop files here</strong><small>Images, video, PDF or PowerPoint</small></div><button id="browseBtn">Browse</button></div>
+        </div>
+
+        <div class="presenter panel">
+          <div class="panel-head">
+            <div><h2>Presenter</h2><p>Live preview · <span class="live-dot"></span> synced</p></div>
+            <div class="presenter-actions">
+              <button id="muteBtn" class="small-btn">◖ Muted</button>
+              <button id="loopBtn" class="small-btn">↻ Loop: Off</button>
+              <button id="fullscreenBtn" class="small-btn">⛶ Fullscreen</button>
+            </div>
+          </div>
+          <div class="preview-frame" id="previewFrame">
+            <div class="preview-content" id="previewContent"></div>
+            <div class="preview-overlay"><span>LIVE</span><time id="clock">00:00</time></div>
+          </div>
+          <div class="visual-audio-strip">
+            <div class="audio-row">
+              <button type="button" class="audio-icon-btn" id="visualMuteBtn" title="Mute / unmute visuals video" aria-label="Toggle visuals video mute">▣</button>
+              <span class="audio-label">Visuals</span>
+              <input type="range" class="audio-slider" id="visualVol" min="0" max="100" value="100" aria-label="Visuals video volume" />
+              <span class="audio-val" id="visualVolVal">100%</span>
+            </div>
+            <div class="audio-row">
+              <button type="button" class="audio-icon-btn" id="visualMasterMuteBtn" title="Mute / unmute master" aria-label="Toggle master mute">◖</button>
+              <span class="audio-label">Master</span>
+              <input type="range" class="audio-slider" id="visualMasterVol" min="0" max="100" value="100" aria-label="Master volume" />
+              <span class="audio-val" id="visualMasterVolVal">MUTE</span>
+            </div>
+          </div>
+          <div class="preview-strip">
+            <button class="side-preview" id="previousPreview"><span>PREVIOUS</span><strong>—</strong></button>
+            <div class="stage-controls">
+              <button id="prevBtn">←</button>
+              <button class="play" id="playBtn">▶</button>
+              <button id="nextBtn">→</button>
+            </div>
+            <button class="side-preview" id="nextPreview"><span>NEXT</span><strong>—</strong></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIO TAB (mirrors Visuals tab) -->
+      <section class="tab-view workspace" data-tab-panel="audio" hidden>
+        <div class="library-panel panel" id="audioLibrary">
+          <div class="panel-head">
+            <div><h2>Audio Queue</h2><p><span id="audioCount">0</span> tracks · <span class="audio-dot" id="audioQueueDot"></span> <span id="audioQueueState">ready</span></p></div>
+            <button type="button" class="add-btn" id="audioAddBtn">＋ Add audio</button>
+            <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden />
+          </div>
+          <div class="filters">
+            <button type="button" class="audio-filter active" data-audio-filter="all">All</button>
+            <button type="button" class="audio-filter" data-audio-filter="music">Music</button>
+            <button type="button" class="audio-filter" data-audio-filter="sfx">SFX</button>
+            <div class="view-toggle" role="group" aria-label="Audio queue view">
+              <button type="button" class="audio-view-btn active" data-audio-view="list" title="List view" aria-label="Audio list view"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="1" y="2.5" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="11.5" width="14" height="2" rx="1"/></svg></button>
+              <button type="button" class="audio-view-btn" data-audio-view="grid" title="Grid view" aria-label="Audio grid view"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></button>
+            </div>
+          </div>
+          <div class="media-list" id="audioList"></div>
+          <div class="dropzone" id="audioDropzone"><span>♪</span><div><strong>Drop audio files here</strong><small>MP3, WAV, OGG, M4A or FLAC</small></div><button type="button" id="audioBrowseBtn">Browse</button></div>
+        </div>
+
+        <div class="presenter panel" id="audioPanel">
+          <div class="panel-head">
+            <div><h2>Player</h2><p><span class="audio-dot" id="audioDot"></span> <span id="audioStatus">Ready</span></p></div>
+            <div class="presenter-actions">
+              <button type="button" id="audioHeaderMuteBtn" class="small-btn">◖ Muted</button>
+              <button type="button" id="audioLoopBtn" class="small-btn">↻ Loop: Off</button>
+              <button type="button" id="audioFadeBtn" class="small-btn">Fade out</button>
+            </div>
+          </div>
+
+          <div class="preview-frame audio-stage-frame">
+            <canvas id="audioViz" width="760" height="320"></canvas>
+            <div class="preview-overlay"><span id="audioLiveBadge">IDLE</span><time id="audioTime">0:00 / 0:00</time></div>
+            <div class="audio-stage-info">
+              <strong id="audioTrackName">Add audio to begin</strong>
+              <input type="range" class="audio-seek" id="audioSeek" min="0" max="100" value="0" aria-label="Seek track" />
+            </div>
+          </div>
+
+          <div class="audio-mixer-strip">
+            <div class="audio-row">
+              <button type="button" class="audio-icon-btn" id="masterMuteBtn" title="Mute / unmute master" aria-label="Toggle master mute">◖</button>
+              <span class="audio-label">Master</span>
+              <input type="range" class="audio-slider" id="masterVol" min="0" max="100" value="100" aria-label="Master volume" />
+              <span class="audio-val" id="masterVolVal">MUTE</span>
+            </div>
+            <div class="audio-row">
+              <button type="button" class="audio-icon-btn" id="bgmMuteBtn" title="Mute / unmute track" aria-label="Toggle track mute">♪</button>
+              <span class="audio-label">Track</span>
+              <input type="range" class="audio-slider" id="bgmVol" min="0" max="100" value="80" aria-label="Track volume" />
+              <span class="audio-val" id="bgmVolVal">80%</span>
+            </div>
+            <div class="audio-output-row audio-output-span">
+              <span class="audio-label">Output</span>
+              <select class="audio-output-select" id="audioOutputSelect" aria-label="Audio output device"><option value="default">System default</option></select>
+              <button type="button" class="audio-icon-btn audio-refresh-btn" data-refresh-outputs title="Refresh audio devices" aria-label="Refresh audio devices">↻</button>
+            </div>
+          </div>
+
+          <div class="preview-strip">
+            <button type="button" class="side-preview" id="audioPrevPreview"></button>
+            <div class="stage-controls">
+              <button type="button" id="audioPrevBtn" title="Previous track">←</button>
+              <button type="button" class="play" id="audioPlayBtn" title="Play / pause track">▶</button>
+              <button type="button" id="audioNextBtn" title="Next track">→</button>
+            </div>
+            <button type="button" class="side-preview" id="audioNextPreview"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes-section">
+        <div class="notes panel">
+          <div class="panel-head"><div><h2>Show notes</h2><p>Private notes for the operator</p></div><span class="saved">Saved just now</span></div>
+          <textarea placeholder="Add a cue, a reminder, or a note for the next operator…">Open stage window and drag to LED wall before doors.</textarea>
+        </div>
+      </section>
+
+      <footer class="credit">Created by: John Mark Boragay <a href="https://jhmkbry.vercel.app/" target="_blank" rel="noopener noreferrer">@jhmkbry</a></footer>
+    </main>
+  </div>
+  <audio id="bgmAudio" preload="metadata"></audio>
+  <script src="node_modules/jszip/dist/jszip.min.js"></script>
+  <script src="node_modules/@meshesha/pptxjs/dist/pptxjs.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
